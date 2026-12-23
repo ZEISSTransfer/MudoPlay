@@ -1,0 +1,59 @@
+# === Local course reference materials (keep locally, do not push) ===
+02-Task1-Excerpt.jpg
+03-Sample-3.docx
+6.3 CST305 Continuous Assessment Final Project202609.docx
+
+# === Microsoft Office / Word temporary lock & backup files ===
+~$*
+*.tmp
+*.wbk
+*.asd
+
+# === C / C++ / MinGW / Code::Blocks / Visual Studio build outputs ===
+*.exe
+*.o
+*.obj
+*.out
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.a
+*.so
+*.dylib
+*.dll
+build/
+bin/
+obj/
+out/
+cmake-build-*/
+*.depend
+*.layout
+*.bmarks
+*.user
+
+# Keep vendored third-party libraries if ever placed inside third_party/
+!third_party/**/*.dll
+!third_party/**/*.a
+!third_party/**/*.lib
+
+# === IDE / Editor / OS generated files ===
+.vscode/
+.vs/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# === Logs, backups, scratch & raw frame captures ===
+*.log
+*.bak
+.backups/
+scratch/
+tmp/
+framecheck/
+*.ppm
+*.raw
