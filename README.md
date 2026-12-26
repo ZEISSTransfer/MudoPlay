@@ -1,58 +1,53 @@
-# ModuPlay · Computer Graphics Final Project
+# ModuPlay · Interactive 3D Modular Game Controller
 
-**交接快照 01 · 2026-12-21**　当前阶段：产品概念与交互设计。用户已选定模块化游戏手柄；本次归档没有手柄的可运行源码。先看下方第二版草图，再决定下一轮修改。
+Explore a modular controller in real time. The mechanical lock opens, parts lift and exchange places, then the lock closes. The program draws every step in C++ using fixed-function OpenGL, GLU and GLUT.
 
-英文暂定题目：**ModuPlay: Interactive 3D Visualization of a Modular Game Controller**  
-展示方式：用传统 OpenGL / GLUT 制作一张可操作的 3D 产品海报，让观众看懂如何从双摇杆切换到摇杆＋触控板，以及换完之后能做什么。
+![ModuPlay running with the keyboard guide visible](docs/controls.png)
 
-![当前基线：双摇杆、触控版、背面释放滑块及两种模块](01-ModuPlay-v02.png)
+## Try it in one minute
 
-## 先读哪些文件
+1. Press `1` to swap the two left modules. Watch the orange lock and wait for the guide to return before the next swap.
+2. Press `I`, then use the arrow keys to tilt the left stick. Tap `J` to press the A button.
+3. Press `2` to replace the OLED with a touchpad. Move the touch point with the arrows and press `Space` to see the ripple.
+4. Press `F3` for a rear view. Tap `Space` to flex the paddles. Press `3` to exchange the entire rear plate. Press `3` again after the swap to try the next plate.
+5. Press `E` and drag to inspect the separated parts. Press `E` again to reassemble or `R` to reset.
 
-| 文件 | 用法 |
+## Controls
+
+The guide opens at startup. It clears the path during a swap and returns when the parts lock in place. Press `H` to hide or restore it, or right-click for a menu.
+
+| Key | Action |
 | --- | --- |
-| [01-ModuPlay-v02.png](01-ModuPlay-v02.png) | 当前设计基线。左侧主图看手柄轮廓，右上看替换后的布局，左下看背面，右下看模块。 |
-| [02-Task1-Excerpt.jpg](02-Task1-Excerpt.jpg) | 教授要求截图，含第 4 页和下一页开头，末尾截断。 |
-| [03-Sample-3.docx](03-Sample-3.docx) | 往届高分样本 Smart Eye Mask。看 Design、Implementation、Problems、Screen Layout；不作为本届评分表。 |
-| [04-Controller-v01.png](04-Controller-v01.png) | 初版原图。保留用于对比外形和解释模块拆装，右侧按键位置已调整。 |
-| [90-Aeris-GT-Prototype.zip](90-Aeris-GT-Prototype.zip) | 早期概念车实验，内附源码、构建脚本、截图和演示。仅参考相机、曲面法线、阴影和离屏检查思路。 |
-| [AGENTS.md](AGENTS.md) | 协作约定、工作拆分、接手提示和交付记录格式。 |
+| `1` | Exchange the two left slots. From the default layout this swaps the stick and D-pad. |
+| `2` / `3` | Exchange OLED and touchpad / cycle the rear plate through 4, 0 and 2 paddles. |
+| `5` – `8` | Choose two front slots. Top row `5` and `7`, bottom row `6` and `8`, from left to right. Repeat a key to cancel. |
+| `E` | Separate or reassemble the modules. Reassemble before swapping. |
+| `I` | Switch between camera and input modes. |
+| Arrows / `J` | Orbit in camera mode. In input mode, arrows move the left stick or touch point, and `J` presses A. |
+| `Space` / `G` / `P` | Press Home and activate installed touchpad and paddles / cycle trigger travel / flash the capture button. |
+| Drag / `+` / `-` / `A` | Orbit / zoom in / zoom out / toggle automatic rotation. |
+| `F1` – `F4` | Three-quarter, front, rear and side views. |
+| `T` / `S` | Switch the finish / toggle single and soft shadows. |
+| `W` / `C` / `N` / `F` | Toggle wireframe, Bézier control net, normals and flat shading. |
+| `R` / `Esc` | Reset at any time / quit. |
 
-## 已选定的方向与尚可修改的设计
+## Build on Windows
 
-**已选定：** 手柄是项目主体。以产品造型和交互展示为重点，允许通过多轮生成、运行和看图修改提高完成度。GT 曾做过技术试验，未被选为最终题材。
+Use MinGW-w64 with a C++17 compiler on PATH and a matching freeglut package. The build expects `include\GL\glut.h`, the MinGW import library under `lib`, and `bin\libfreeglut.dll`. By default it searches `..\third_party\freeglut` relative to the repository. To use another location, run these commands in Command Prompt from the repository root, substituting your local path.
 
-**当前提案：** 从玩家正面看，左上是摇杆模块，左下偏内为固定十字键；右上是固定 ABXY（上 Y、左 X、右 B、下 A），右下偏内为可换模块。中间两个菜单键，顶部保留肩键与扳机。两处模块位拟采用同尺寸圆柱底座，第一轮只演示右下更换。
+```bat
+set "FREEGLUT_ROOT=C:\libraries\freeglut"
+build.bat
+build\moduplay.exe
+```
 
-| 版本 | 外形与结构 | 关键取舍 |
-| --- | --- | --- |
-| 01 | 双圆舱、窄固定桥、上方双模块、右下 ABXY；早期想法是正面旋转解锁环。 | 模块显眼，但控制舱偏厚，右侧按键空间紧。 |
-| 02 | 连贯浅灰面壳、深色收窄握柄、低轮廓金属边圈与橙色定位标；改为背面释放、正面直拔。 | 固定常用按键位置，切换功能时只换输入模块。 |
+The program requests multisampling when available and prints the actual sample count at launch. Use `build\moduplay.exe --no-msaa` to disable it. Tested with MinGW-w64 GCC 8.1.0 and NVIDIA OpenGL on Windows. No external model, texture or video files are required at runtime.
 
-**两种状态：** Dual Stick 默认双摇杆，演示摇杆偏转与回中；Stick + Touch 保持左手布局，在右下显示触点，并用同屏光标呈现指向操作。用键鼠模拟输入即可。未验证硬件、人体工学或真实游戏兼容性。
+## Implementation and reference
 
-**建议的演示顺序：** 旋转观察整机 → 看背面释放件移动 → 卡扣退回 → 旧模块沿插槽轴线抬升并移开 → 新模块对齐定位缺口、落座 → 锁止 → 演示新输入。旧模块未离开前不让新模块进入同一位置。让观众能切回双摇杆。
+- [Interaction and rendering](src/main.cpp) handles the GLUT callbacks, animation phases, camera, HUD, stencil shadows and capture modes.
+- [Hull](src/geometry_hull.cpp), [modules](src/modules.cpp) and [materials](src/materials.cpp) implement the surfaces, detachable parts, lighting and procedural textures. [Parameters](src/params.h) use millimetres for the model geometry.
+- [R20 orthographic views](design/v06/R20/v06-engineering-blueprint-4view.png) and [sections](design/v06/R20/v06-engineering-sections.png) document the geometry reference. The final grip facets and shoulder details were refined in C++.
+- [Design concept](design/v06/v06-ortho-visual-concept.jpg) and [exploded concept](design/v06/v06-hero-exploded-concept.jpg) show the original visual direction. The first image on this page is from the running program.
 
-## 下一轮先解决什么
-
-1. **释放机构。** 02 背面图只示出一个中央滑块，文字构想曾提到两侧独立释放。先明确单滑块、左右选择或两个独立滑块的逻辑，再画剖面。若先做单侧样机，可只让一个滑块释放右下模块，并注明是假设。
-2. **正面比例。** 做同尺度正投影视图，标出两模块中心、外径、触控有效区、ABXY 和十字键边界。检查右摇杆最大倾角及拇指移动时的间隙。图中没有实测尺寸。
-3. **剖面与动作。** 标出模块座、定位缺口、卡扣、释放件和取出方向；检查锁止、解锁、抬升三个关键帧，确保不穿模。先定相对尺寸再细化外壳。可调握柄、左右拆分、屏幕暂列备选。
-
-## 课程要求与实现建议
-
-依据 [教授截图](02-Task1-Excerpt.jpg) 中可读内容。右列是本项目的建议，不是老师指定的实现方式。
-
-| 已见要求 | 在 ModuPlay 中如何体现 |
-| --- | --- |
-| 3D 作品有标题，可展示新产品；鼓励新物件，建模至少达到课堂水平，至少一处有创意、有复杂度 | 产品名称常驻；自定义握柄曲面和模块插槽，展示正、背及局部结构。 |
-| 光照均衡、阴影清楚、配色协调 | 浅色面壳与深色握持区分材质；设主光、补光和接触投影，检查暗面仍可辨认。 |
-| 动画、纹理映射、标题字体、键盘、曲线与光照；原文写作 “Aero key function” | 模块拆装、握柄防滑纹理、标题与按键提示；暂按方向键理解该措辞，待完整说明确认。 |
-| 可使用 CodeBlock OpenGL | 当前目标是 C++、传统 OpenGL / GLUT；既往环境为 Windows、VS Code、MinGW-w64 g++ 8.1。不要假定已在目标机编译。 |
-| Word 报告介绍产品设计及新意，最后一页放 marking rubrics | 截图未展示完整章节清单，也未附完整评分表。提交前补齐原文，切勿照样本推断权重。 |
-
-样本可借鉴：用 Bézier 曲面控制轮廓，配合纹理、镜头、旋转和操作说明。调试时保留控制点或线框视图；纹理在初始化时加载，避免每帧读盘。最终截图应来自实际运行，概念图只表达设计意图。
-
-## 新对话开场白
-
-> 请先读 Final Project 里的 README.md、AGENTS.md、01-ModuPlay-v02.png 和 02-Task1-Excerpt.jpg。我们选择了模块化手柄，当前从 v02 开始。先检查是否已有更新记录。若没有，先讨论正面布局和右下模块剖面，指出释放机构的待定项；把设计假设与教授要求分开。GT 只作技术参考。
+For repeatable stills, create a destination directory, then run `build\moduplay.exe --capture out` for six studio views or `build\moduplay.exe --capture-ortho out` for four orthographic views. Additional inspection modes are `--capture-m1c`, `--capture-m1d-swap`, `--capture-m1e` and `--dump-hull-tris`, each followed by a destination directory. Startup clearance checks use sampled geometry and do not prove continuous collision freedom.
