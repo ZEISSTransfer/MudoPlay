@@ -1,31 +1,29 @@
 @echo off
 setlocal
-set "ROOT=%~dp0"
-if not defined FREEGLUT_ROOT set "FREEGLUT_ROOT=%ROOT%..\third_party\freeglut"
-set "FREEGLUT_INC=%FREEGLUT_ROOT%\include"
-set "FREEGLUT_LIB=%FREEGLUT_ROOT%\lib"
-set "FREEGLUT_DLL=%FREEGLUT_ROOT%\bin\libfreeglut.dll"
-
-if not exist "%ROOT%build" mkdir "%ROOT%build"
-
-echo [ModuPlay] Compiling with pure standard GLUT/GLU headers...
-g++ -std=c++17 -O2 -Wall -Wextra ^
-    -I "%FREEGLUT_INC%" ^
-    "%ROOT%src\materials.cpp" ^
-    "%ROOT%src\geometry_hull.cpp" ^
-    "%ROOT%src\modules.cpp" ^
-    "%ROOT%src\main.cpp" ^
-    -L "%FREEGLUT_LIB%" ^
-    -lfreeglut -lopengl32 -lglu32 ^
-    -static-libgcc -static-libstdc++ ^
-    -o "%ROOT%build\moduplay.exe"
-
-if errorlevel 1 (
-    echo [ModuPlay] BUILD FAILED!
-    exit /b 1
+cd /d "%~dp0" || exit /b 1
+if not defined FREEGLUT_ROOT set "FREEGLUT_ROOT=%~dp0..\third_party\freeglut"
+set "LIBDIR=%FREEGLUT_ROOT%\lib"
+set "BINDIR=%FREEGLUT_ROOT%\bin"
+if exist "%LIBDIR%\x64\libfreeglut.dll.a" (
+    set "LIBDIR=%FREEGLUT_ROOT%\lib\x64"
+    set "BINDIR=%FREEGLUT_ROOT%\bin\x64"
 )
-
-copy /Y "%FREEGLUT_DLL%" "%ROOT%build\libfreeglut.dll" >nul
+if not exist "%FREEGLUT_ROOT%\include\GL\glut.h" goto missing
+if not exist "%LIBDIR%\libfreeglut.dll.a" goto missing
+if not exist "%BINDIR%\libfreeglut.dll" goto missing
+if not exist build mkdir build
+echo Building ModuPlay C9...
+g++ -std=c++11 -O2 -Wall -Wextra -Werror ^
+    -I "%FREEGLUT_ROOT%\include" "src\ModuPlay.cpp" ^
+    -L "%LIBDIR%" -lfreeglut -lglu32 -lopengl32 ^
+    -static-libgcc -static-libstdc++ -o "build\ModuPlay.exe"
 if errorlevel 1 exit /b 1
-echo [ModuPlay] Build succeeded: %ROOT%build\moduplay.exe
-endlocal
+copy /Y "%BINDIR%\libfreeglut.dll" "build\libfreeglut.dll" >nul
+if errorlevel 1 exit /b 1
+echo Ready: build\ModuPlay.exe
+exit /b 0
+
+:missing
+echo freeglut not found under "%FREEGLUT_ROOT%". 1>&2
+echo Set FREEGLUT_ROOT to the folder containing include, lib and bin. 1>&2
+exit /b 1

@@ -1,59 +1,60 @@
-# === Local course reference materials (keep locally, do not push) ===
-02-Task1-Excerpt.jpg
-03-Sample-3.docx
-6.3 CST305 Continuous Assessment Final Project202609.docx
-
-# === Microsoft Office / Word temporary lock & backup files ===
+# Local documents and generated files
+/*.md
+!/README.md
+*.html
+*.htm
+*.pptx
+/local/
+/archive/
+/design/
+/scratch/
+/tmp/
+/framecheck/
+*.docx
+*.doc
+*.pdf
+*.zip
+/*.jpg
 ~$*
 *.tmp
 *.wbk
 *.asd
 
-# === C / C++ / MinGW / Code::Blocks / Visual Studio build outputs ===
-*.exe
-*.o
-*.obj
-*.out
-*.pdb
-*.ilk
-*.exp
-*.lib
-*.a
-*.so
-*.dylib
-*.dll
+# Build outputs and captures
 build/
 bin/
 obj/
 out/
 cmake-build-*/
+*.exe
+*.dll
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.out
+*.pdb
+*.ilk
+*.exp
+*.log
+*.bak
+*.ppm
+*.raw
+.backups/
+
+# Editor and OS files
+.vscode/
+.vs/
+.idea/
 *.depend
 *.layout
 *.bmarks
 *.user
-
-# Keep vendored third-party libraries if ever placed inside third_party/
-!third_party/**/*.dll
-!third_party/**/*.a
-!third_party/**/*.lib
-
-# === IDE / Editor / OS generated files ===
-.vscode/
-.vs/
-.idea/
 *.swp
 *.swo
 *~
 .DS_Store
 Thumbs.db
 desktop.ini
-
-# === Logs, backups, scratch & raw frame captures ===
-*.log
-*.bak
-.backups/
-scratch/
-tmp/
-framecheck/
-*.ppm
-*.raw
